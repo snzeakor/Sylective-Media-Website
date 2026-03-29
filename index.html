@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sylective Media Group</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Syncopate:wght@400;700&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+<style>
+
+/* ── TOKENS ── */
+:root {
+  --gold:       #C8A45A;
+  --gold-line:  rgba(200,164,90,.2);
+  --gold-glow:  rgba(200,164,90,.07);
+  --ink:        #060608;
+  --ink2:       #0B0B11;
+  --ink3:       #10101A;
+  --text:       #DDD8CC;
+  --mid:        #8A8476;
+  --dim:        #48443E;
+  --white:      #F5F2EB;
+}
+
+/* ── RESET ── */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--ink);color:var(--text);font-family:'Jost',sans-serif;font-weight:300;overflow-x:hidden;cursor:none;}
+a{text-decoration:none;color:inherit;cursor:none;}
+button{cursor:none;font-family:inherit;border:none;background:none;}
+
+/* ── CURSOR ── */
+#CUR{position:fixed;top:0;left:0;z-index:9999;pointer-events:none;}
+#CD{width:7px;height:7px;border-radius:50%;background:var(--gold);position:absolute;transform:translate(-50%,-50%);}
+#CR{width:34px;height:34px;border-radius:50%;border:1px solid rgba(200,164,90,.35);position:absolute;transform:translate(-50%,-50%);transition:width .2s,height .2s,border-color .2s;}
+#CR.on{width:52px;height:52px;border-color:var(--gold);}
+
+/* ── GRAIN ── */
+body::after{content:'';position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.025;
+background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 300 300' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+background-size:200px 200px;}
+
+/* ── LOADER ── */
+#LDR{position:fixed;inset:0;z-index:9998;background:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:32px;transition:opacity .8s,visibility .8s;}
+#LDR.out{opacity:0;visibility:hidden;}
+.ld-name{font-family:'Syncopate',sans-serif;font-size:.85rem;letter-spacing:.4em;font-weight:700;color:var(--white);opacity:0;animation:fu .6s ease .2s forwards;}
+.ld-name em{color:var(--gold);font-style:normal;}
+.ld-track{width:140px;height:1px;background:rgba(200,164,90,.12);position:relative;overflow:hidden;opacity:0;animation:fu .6s ease .4s forwards;}
+.ld-fill{position:absolute;inset-block:0;left:0;background:var(--gold);width:0;animation:lb 2s cubic-bezier(.22,1,.36,1) .5s forwards;}
+@keyframes lb{to{width:100%;}}
+@keyframes fu{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+/* ── NAV ── */
+#NAV{position:fixed;top:0;inset-inline:0;z-index:500;display:flex;align-items:center;justify-content:space-between;padding:40px 88px;transition:padding .4s,background .4s,border-color .4s;border-bottom:1px solid transparent;}
+#NAV.s{padding:22px 88px;background:rgba(6,6,8,.95);backdrop-filter:blur(24px);border-color:var(--gold-line);}
+.logo{font-family:'Syncopate',sans-serif;font-size:.82rem;font-weight:700;letter-spacing:.28em;color:var(--white);}
+.logo span{color:var(--gold);}
+.logo sub{display:block;font-size:.4rem;letter-spacing:.42em;color:var(--mid);font-weight:400;margin-top:3px;text-transform:uppercase;}
+.nav-links{display:flex;gap:44px;list-style:none;}
+.nav-links a{font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;color:var(--mid);transition:color .3s;position:relative;}
+.nav-links a::after{content:'';position:absolute;bottom:-3px;left:0;width:0;height:1px;background:var(--gold);transition:width .3s;}
+.nav-links a:hover{color:var(--gold);}
+.nav-links a:hover::after{width:100%;}
+.nav-drop-wrap{position:relative;}
+.nav-drop{position:absolute;top:calc(100% + 24px);left:50%;transform:translateX(-50%) translateY(6px);background:var(--ink2);border:1px solid var(--gold-line);min-width:220px;opacity:0;visibility:hidden;transition:all .3s cubic-bezier(.16,1,.3,1);pointer-events:none;}
+.nav-drop-wrap:hover .nav-drop{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0);pointer-events:all;}
+.dd-link{display:block;padding:14px 22px;font-size:.65rem;letter-spacing:.1em;color:var(--mid);border-bottom:1px solid var(--gold-line);transition:color .25s,background .25s;cursor:none;}
+.dd-link:last-child{border-bottom:none;}
+.dd-link:hover{color:var(--gold);background:var(--gold-glow);}
+.nav-btn{padding:10px 26px;border:1px solid var(--gold);font-family:'Syncopate',sans-serif;font-size:.54rem;letter-spacing:.2em;color:var(--gold);transition:all .3s;position:relative;overflow:hidden;}
+.nav-btn::before{content:'';position:absolute;inset:0;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.16,1,.3,1);}
+.nav-btn:hover::before{transform:scaleX(1);}
+.nav-btn span{position:relative;z-index:1;}
+.nav-btn:hover span{color:var(--ink);}
+
+/* ── HERO ── */
+#HERO{min-height:100vh;padding:0 88px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;}
+.h-glow{position:absolute;border-radius:50%;filter:blur(150px);pointer-events:none;z-index:0;}
+.hg1{width:640px;height:640px;background:radial-gradient(circle,rgba(200,164,90,.08) 0%,transparent 70%);top:-120px;right:0;animation:hfloat 13s ease-in-out infinite;}
+.hg2{width:320px;height:320px;background:radial-gradient(circle,rgba(200,164,90,.05) 0%,transparent 70%);bottom:10%;left:8%;animation:hfloat 9s ease-in-out infinite reverse;}
+@keyframes hfloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-32px);}}
+.h-vline{position:absolute;right:14%;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,transparent,rgba(200,164,90,.16) 30%,rgba(200,164,90,.24) 60%,transparent);z-index:0;}
+.h-vline::before{content:'';position:absolute;right:-72px;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,transparent,rgba(200,164,90,.06) 50%,transparent);}
+
+.h-eyebrow{display:flex;align-items:center;gap:18px;font-family:'Syncopate',sans-serif;font-size:.52rem;letter-spacing:.52em;text-transform:uppercase;color:var(--gold);margin-bottom:56px;position:relative;z-index:2;opacity:0;animation:fu .8s ease .7s forwards;}
+.h-eyebrow-line{width:40px;height:1px;background:var(--gold);}
+
+.h-title{font-family:'Cormorant Garamond',serif;font-size:clamp(4.5rem,9vw,10rem);font-weight:300;line-height:.92;color:var(--white);position:relative;z-index:2;max-width:900px;}
+.h-title .ln{display:block;overflow:hidden;}
+.h-title .wd{display:inline-block;opacity:0;transform:translateY(108%);}
+.h-title em{font-style:italic;color:var(--gold);}
+.h-title .ghost{-webkit-text-stroke:1px rgba(200,164,90,.22);color:transparent;}
+
+.h-sub{margin-top:60px;max-width:400px;font-size:.9rem;color:var(--mid);line-height:2.1;position:relative;z-index:2;opacity:0;animation:fu .8s ease 1.3s forwards;}
+
+.h-btns{display:flex;gap:18px;margin-top:52px;position:relative;z-index:2;opacity:0;animation:fu .8s ease 1.5s forwards;}
+.btn-g{padding:16px 48px;background:var(--gold);color:var(--ink);font-family:'Syncopate',sans-serif;font-size:.56rem;letter-spacing:.22em;position:relative;overflow:hidden;transition:box-shadow .4s;display:inline-block;}
+.btn-g::before{content:'';position:absolute;inset:0;background:var(--white);transform:translateX(-101%);transition:transform .4s cubic-bezier(.16,1,.3,1);}
+.btn-g:hover{box-shadow:0 0 40px rgba(200,164,90,.3);}
+.btn-g:hover::before{transform:none;}
+.btn-g span{position:relative;z-index:1;}
+.btn-o{padding:16px 48px;border:1px solid var(--gold-line);font-family:'Syncopate',sans-serif;font-size:.56rem;letter-spacing:.22em;color:var(--mid);transition:all .3s;display:inline-block;}
+.btn-o:hover{border-color:var(--gold);color:var(--gold);}
+
+.h-scroll{position:absolute;bottom:52px;left:88px;z-index:2;display:flex;align-items:center;gap:16px;opacity:0;animation:fu .8s ease 1.9s forwards;}
+.h-scroll-line{width:44px;height:1px;background:var(--dim);position:relative;overflow:hidden;}
+.h-scroll-line::after{content:'';position:absolute;inset:0;background:var(--gold);animation:scan 2s ease-in-out infinite;}
+@keyframes scan{0%{transform:translateX(-100%);}100%{transform:translateX(200%);}}
+.h-scroll-txt{font-size:.54rem;letter-spacing:.3em;color:var(--dim);text-transform:uppercase;}
+
+.h-ticker{position:absolute;bottom:0;inset-inline:0;z-index:3;border-top:1px solid var(--gold-line);background:rgba(6,6,8,.75);backdrop-filter:blur(10px);overflow:hidden;padding:13px 0;}
+.tk-inner{display:flex;white-space:nowrap;animation:tick 38s linear infinite;}
+.tk-seg{display:flex;align-items:center;gap:26px;padding:0 38px;border-right:1px solid var(--gold-line);flex-shrink:0;}
+.tk-seg span{font-size:.56rem;letter-spacing:.26em;text-transform:uppercase;color:var(--dim);}
+.tk-gem{width:4px;height:4px;background:var(--gold);transform:rotate(45deg);flex-shrink:0;}
+@keyframes tick{to{transform:translateX(-50%);}}
+
+/* ── LAYOUT HELPERS ── */
+.wrap{padding-left:88px;padding-right:88px;}
+.xl{padding-top:160px;padding-bottom:160px;}
+.lg{padding-top:120px;padding-bottom:120px;}
+.s-pos{position:relative;}
+
+.eye{display:flex;align-items:center;gap:14px;font-family:'Syncopate',sans-serif;font-size:.5rem;letter-spacing:.46em;text-transform:uppercase;color:var(--gold);margin-bottom:30px;}
+.eye::before{content:'';width:20px;height:1px;background:var(--gold);}
+.H{font-family:'Cormorant Garamond',serif;font-size:clamp(3rem,4.8vw,5rem);font-weight:300;line-height:1.05;color:var(--white);}
+.H em{font-style:italic;color:var(--gold);}
+.H .g{-webkit-text-stroke:1px rgba(200,164,90,.2);color:transparent;}
+.body{font-size:.86rem;color:var(--mid);line-height:2.05;}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(32px);transition:opacity .9s cubic-bezier(.16,1,.3,1),transform .9s cubic-bezier(.16,1,.3,1);}
+.rv.on{opacity:1;transform:none;}
+.rv.t1{transition-delay:.1s;}.rv.t2{transition-delay:.2s;}.rv.t3{transition-delay:.3s;}.rv.t4{transition-delay:.4s;}
+.rvl{opacity:0;transform:translateX(-32px);transition:opacity .9s cubic-bezier(.16,1,.3,1),transform .9s cubic-bezier(.16,1,.3,1);}
+.rvl.on{opacity:1;transform:none;}
+.rvr{opacity:0;transform:translateX(32px);transition:opacity .9s cubic-bezier(.16,1,.3,1),transform .9s cubic-bezier(.16,1,.3,1);}
+.rvr.on{opacity:1;transform:none;}
+
+/* ── STATS STRIP ── */
+.stats-wrap{background:var(--ink2);border-top:1px solid var(--gold-line);border-bottom:1px solid var(--gold-line);}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);padding-left:88px;padding-right:88px;}
+.stat{padding:72px 48px;border-right:1px solid var(--gold-line);}
+.stat:last-child{border-right:none;}
+.stat:first-child{padding-left:0;}
+.stat-n{font-family:'Cormorant Garamond',serif;font-size:4.2rem;font-weight:300;color:var(--gold);line-height:1;}
+.stat-n sup{font-size:1.6rem;vertical-align:super;}
+.stat-l{font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);margin-top:16px;}
+.stat-d{font-size:.76rem;color:var(--mid);margin-top:8px;line-height:1.75;max-width:200px;}
+
+/* ── MARQUEE ── */
+.mq-wrap{overflow:hidden;border-top:1px solid var(--gold-line);border-bottom:1px solid var(--gold-line);background:rgba(200,164,90,.012);padding:20px 0;}
+.mq-inner{display:flex;white-space:nowrap;animation:marq 32s linear infinite;}
+.mi{display:flex;align-items:center;gap:40px;padding:0 40px;flex-shrink:0;}
+.mi-t{font-family:'Cormorant Garamond',serif;font-size:1.35rem;font-style:italic;font-weight:300;color:rgba(200,164,90,.2);}
+.mi-s{color:var(--gold);font-size:.8rem;}
+@keyframes marq{to{transform:translateX(-50%);}}
+
+/* ── SERVICES ── */
+.svc-head{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:flex-end;margin-bottom:96px;}
+.svc-num-big{font-family:'Cormorant Garamond',serif;font-size:8.5rem;font-weight:300;line-height:1;-webkit-text-stroke:1px rgba(200,164,90,.12);color:transparent;text-align:right;}
+.svc-head-right{text-align:right;}
+
+.svc-list{border-top:1px solid var(--gold-line);}
+.svc-row{display:grid;grid-template-columns:72px 1fr 1fr 56px;border-bottom:1px solid var(--gold-line);transition:background .4s;cursor:none;}
+.svc-row:hover{background:var(--gold-glow);}
+.svc-col-n{padding:48px 0;display:flex;align-items:flex-start;justify-content:center;border-right:1px solid var(--gold-line);font-family:'Cormorant Garamond',serif;font-size:.78rem;color:var(--dim);letter-spacing:.1em;}
+.svc-col-main{padding:48px 56px;border-right:1px solid var(--gold-line);}
+.svc-name{font-family:'Cormorant Garamond',serif;font-size:1.85rem;font-weight:300;color:var(--white);transition:color .3s;}
+.svc-row:hover .svc-name{color:var(--gold);}
+.svc-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;}
+.tag{padding:5px 14px;border:1px solid var(--gold-line);font-size:.54rem;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);}
+.svc-col-desc{padding:48px 56px;font-size:.8rem;color:var(--mid);line-height:2;border-right:1px solid var(--gold-line);}
+.svc-col-arr{display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:1.1rem;transition:color .3s,transform .3s;padding:0 16px;}
+.svc-row:hover .svc-col-arr{color:var(--gold);transform:translateX(4px);}
+
+/* ── ABOUT ── */
+.about-bg{background:var(--ink2);}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:120px;align-items:start;}
+.about-visual{position:relative;height:560px;margin-top:60px;}
+.av-frame{position:absolute;inset:0;border:1px solid var(--gold-line);background:var(--ink3);display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.av-acc{position:absolute;border:1px solid rgba(200,164,90,.22);}
+.av-acc-1{width:130px;height:130px;bottom:-24px;right:-24px;background:var(--gold-glow);}
+.av-acc-2{width:70px;height:70px;top:-16px;left:-16px;}
+.av-art{position:relative;width:230px;height:230px;}
+.av-ring{position:absolute;border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);border:1px solid rgba(200,164,90,.14);}
+.av-ring:nth-child(1){width:54px;height:54px;border-color:var(--gold);background:rgba(200,164,90,.14);animation:rp 4s ease-in-out infinite;}
+.av-ring:nth-child(2){width:110px;height:110px;animation:rp 4s ease-in-out .5s infinite;}
+.av-ring:nth-child(3){width:168px;height:168px;animation:rp 4s ease-in-out 1s infinite;}
+.av-ring:nth-child(4){width:228px;height:228px;animation:rp 4s ease-in-out 1.5s infinite;}
+@keyframes rp{0%,100%{opacity:.9;}50%{opacity:.2;}}
+.av-spk{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;animation:sp 30s linear infinite;}
+.av-sp{position:absolute;width:1px;height:100%;background:linear-gradient(to bottom,transparent,rgba(200,164,90,.18),transparent);transform-origin:center;}
+.av-sp:nth-child(1){transform:rotate(0deg);}
+.av-sp:nth-child(2){transform:rotate(45deg);}
+.av-sp:nth-child(3){transform:rotate(90deg);}
+.av-sp:nth-child(4){transform:rotate(135deg);}
+@keyframes sp{to{transform:rotate(360deg);}}
+.av-chip{position:absolute;z-index:4;background:rgba(6,6,8,.92);border:1px solid var(--gold-line);padding:14px 18px;backdrop-filter:blur(12px);}
+.av-c1{top:15%;right:-34px;}
+.av-c2{bottom:16%;left:-28px;}
+.av-cn{font-family:'Cormorant Garamond',serif;font-size:1.7rem;color:var(--gold);line-height:1;}
+.av-cl{font-size:.53rem;color:var(--dim);letter-spacing:.18em;text-transform:uppercase;margin-top:4px;}
+
+.about-content{}
+.about-quote{font-family:'Cormorant Garamond',serif;font-size:1.05rem;font-style:italic;font-weight:300;color:var(--gold);line-height:2;border-left:1px solid var(--gold);padding:18px 0 18px 28px;margin:44px 0;}
+.about-copy{font-size:.84rem;color:var(--mid);line-height:2.05;}
+.about-copy p+p{margin-top:20px;}
+.about-vals{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--gold-line);border:1px solid var(--gold-line);margin-top:52px;}
+.val{padding:30px 28px;background:var(--ink2);transition:background .3s;}
+.val:hover{background:var(--ink3);}
+.val-ic{color:var(--gold);margin-bottom:12px;font-size:.85rem;}
+.val-t{font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--text);margin-bottom:8px;}
+.val-d{font-size:.74rem;color:var(--mid);line-height:1.75;}
+
+/* ── CLIENTS ── */
+.cli-wrap{padding:72px 88px;border-top:1px solid var(--gold-line);}
+.cli-label{font-size:.54rem;letter-spacing:.4em;text-transform:uppercase;color:var(--dim);text-align:center;margin-bottom:44px;}
+.cli-row{display:flex;justify-content:center;align-items:center;gap:72px;flex-wrap:wrap;}
+.cli-n{font-family:'Syncopate',sans-serif;font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;color:rgba(200,164,90,.18);transition:color .3s;}
+.cli-n:hover{color:rgba(200,164,90,.45);}
+
+/* ── PROCESS ── */
+.proc-bg{background:var(--ink2);}
+.proc-hd{text-align:center;max-width:560px;margin:0 auto 100px;}
+.proc-grid{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--gold-line);position:relative;}
+.proc-grid::before{content:'';position:absolute;top:54px;left:12.5%;right:12.5%;height:1px;background:linear-gradient(90deg,transparent,var(--gold),var(--gold),transparent);z-index:1;}
+.proc-grid::after{content:'';position:absolute;top:51px;left:12%;width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px rgba(200,164,90,.8);z-index:2;animation:dt 6s ease-in-out infinite;}
+@keyframes dt{0%{left:12%;}100%{left:84%;}}
+.proc-step{padding:64px 40px 60px;border-right:1px solid var(--gold-line);text-align:center;transition:background .4s;}
+.proc-step:last-child{border-right:none;}
+.proc-step:hover{background:rgba(200,164,90,.025);}
+.proc-ring{width:68px;height:68px;border-radius:50%;border:1px solid var(--gold-line);display:flex;align-items:center;justify-content:center;margin:0 auto 36px;background:var(--ink2);transition:all .4s;position:relative;z-index:1;}
+.proc-step:hover .proc-ring{border-color:var(--gold);box-shadow:0 0 22px rgba(200,164,90,.18);background:var(--gold-glow);}
+.proc-rn{font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:var(--gold);}
+.proc-title{font-family:'Cormorant Garamond',serif;font-size:1.35rem;color:var(--white);margin-bottom:18px;font-weight:300;}
+.proc-body{font-size:.76rem;color:var(--mid);line-height:1.95;}
+.proc-ul{margin-top:22px;list-style:none;display:flex;flex-direction:column;gap:9px;text-align:left;}
+.proc-ul li{font-size:.7rem;color:var(--dim);display:flex;align-items:baseline;gap:8px;}
+.proc-ul li::before{content:'—';color:var(--gold);flex-shrink:0;font-size:.58rem;}
+
+/* ── SECTION DIVIDER ── */
+.sdiv{padding:0 88px;}
+.sdiv-in{display:flex;align-items:center;gap:20px;padding:18px 0;}
+.sdl{flex:1;height:1px;background:var(--gold-line);}
+.sdd{width:5px;height:5px;background:var(--gold);transform:rotate(45deg);flex-shrink:0;}
+.sdt{font-size:.48rem;letter-spacing:.44em;color:var(--dim);text-transform:uppercase;flex-shrink:0;}
+
+/* ── TWO-COL LAYOUT ── */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:100px;align-items:start;}
+
+/* ── ACCORDION ── */
+.acc{margin-top:48px;border-top:1px solid var(--gold-line);}
+.acc-item{border-bottom:1px solid var(--gold-line);}
+.acc-hd{display:flex;align-items:center;justify-content:space-between;padding:26px 0;cursor:none;}
+.acc-hd:hover .acc-lbl{color:var(--gold);}
+.acc-lbl{font-size:.82rem;color:var(--text);transition:color .3s;}
+.acc-ic{width:24px;height:24px;border:1px solid var(--gold-line);display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:.76rem;flex-shrink:0;transition:all .3s;}
+.acc-item.open .acc-ic{transform:rotate(45deg);border-color:var(--gold);background:var(--gold-glow);}
+.acc-bd{max-height:0;overflow:hidden;transition:max-height .42s cubic-bezier(.16,1,.3,1);}
+.acc-item.open .acc-bd{max-height:160px;}
+.acc-in{padding:0 0 24px;font-size:.78rem;color:var(--mid);line-height:1.95;}
+
+/* ── BROADCAST VISUAL ── */
+.bc-screen{border:1px solid var(--gold-line);background:var(--ink3);aspect-ratio:4/3;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.bc-lights{position:absolute;inset:0;}
+.bc-lt{position:absolute;top:0;width:170px;height:360px;clip-path:polygon(38% 0%,62% 0%,100% 100%,0% 100%);background:linear-gradient(to bottom,rgba(200,164,90,.1) 0%,transparent 100%);transform-origin:top center;}
+.bc-lt:nth-child(1){left:17%;animation:sw 7s ease-in-out infinite;}
+.bc-lt:nth-child(2){left:47%;animation:sw 7s ease-in-out 2.5s infinite reverse;}
+.bc-lt:nth-child(3){left:71%;animation:sw 7s ease-in-out 5s infinite;}
+@keyframes sw{0%,100%{transform:rotate(-6deg);}50%{transform:rotate(6deg);}}
+.bc-fig{position:relative;z-index:2;text-align:center;}
+.bc-sil{width:58px;height:96px;margin:0 auto;background:linear-gradient(to bottom,rgba(200,164,90,.5),rgba(200,164,90,.14));clip-path:polygon(28% 0%,72% 0%,88% 100%,12% 100%);}
+.bc-base{width:108px;height:13px;background:rgba(200,164,90,.18);margin:0 auto;border:1px solid rgba(200,164,90,.25);}
+.bc-bar{position:absolute;bottom:0;inset-inline:0;background:rgba(6,6,8,.88);border-top:1px solid var(--gold-line);padding:13px 18px;display:flex;justify-content:space-between;align-items:center;}
+.bc-bar-t{font-size:.56rem;letter-spacing:.2em;color:var(--dim);text-transform:uppercase;}
+.bc-live{display:flex;align-items:center;gap:7px;font-size:.54rem;letter-spacing:.2em;color:var(--gold);text-transform:uppercase;}
+.bc-dot{width:5px;height:5px;border-radius:50%;background:#e84040;animation:bl 1s ease-in-out infinite;}
+@keyframes bl{0%,100%{opacity:1;}50%{opacity:.2;}}
+
+/* ── ROYALTY DASHBOARD ── */
+.dash{border:1px solid var(--gold-line);background:var(--ink2);overflow:hidden;}
+.dash-hd{padding:18px 26px;border-bottom:1px solid var(--gold-line);background:var(--ink3);display:flex;justify-content:space-between;align-items:center;}
+.dash-ht{font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;color:var(--mid);}
+.dash-lv{display:flex;align-items:center;gap:7px;font-size:.56rem;letter-spacing:.18em;color:var(--gold);}
+.dash-ms{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--gold-line);border-bottom:1px solid var(--gold-line);}
+.dm{padding:22px 18px;background:var(--ink2);}
+.dm-n{font-family:'Cormorant Garamond',serif;font-size:1.8rem;color:var(--gold);font-weight:300;line-height:1;}
+.dm-l{font-size:.52rem;color:var(--dim);text-transform:uppercase;letter-spacing:.15em;margin-top:6px;}
+.dash-ch{padding:22px 26px;}
+.dash-chl{font-size:.54rem;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-bottom:12px;}
+.bars{display:flex;align-items:flex-end;gap:5px;height:68px;}
+.bar{flex:1;background:rgba(200,164,90,.12);border-top:1px solid rgba(200,164,90,.28);animation:bg .8s ease forwards;transform-origin:bottom;}
+.bar:hover{background:rgba(200,164,90,.26);}
+@keyframes bg{from{transform:scaleY(0);}to{transform:scaleY(1);}}
+.dash-st{padding:0 26px 22px;}
+.dstr{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--gold-line);}
+.dstr:last-child{border-bottom:none;}
+.dstr-dot{width:4px;height:4px;border-radius:50%;background:var(--gold);flex-shrink:0;}
+.dstr-n{font-size:.7rem;color:var(--text);flex:1;}
+.dstr-trk{width:64px;height:2px;background:rgba(200,164,90,.1);flex-shrink:0;}
+.dstr-fill{height:100%;background:var(--gold);}
+.dstr-v{font-family:'Syncopate',sans-serif;font-size:.48rem;color:var(--gold);width:48px;text-align:right;flex-shrink:0;}
+
+.rsvc{margin-top:44px;border-top:1px solid var(--gold-line);}
+.rs{display:flex;align-items:flex-start;gap:18px;padding:26px 0;border-bottom:1px solid var(--gold-line);transition:padding-left .3s;}
+.rs:hover{padding-left:8px;}
+.rs-ic{color:var(--gold);flex-shrink:0;margin-top:2px;font-size:.85rem;}
+.rs-t{font-size:.78rem;color:var(--text);margin-bottom:6px;}
+.rs-d{font-size:.74rem;color:var(--mid);line-height:1.82;}
+
+/* ── BRANDING ── */
+.brand-canvas{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:1px;background:var(--gold-line);border:1px solid var(--gold-line);aspect-ratio:1;}
+.bc{background:var(--ink2);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;transition:background .4s;}
+.bc:hover{background:var(--ink3);}
+.bc-typo{font-family:'Cormorant Garamond',serif;font-size:3.8rem;font-weight:300;-webkit-text-stroke:1px rgba(200,164,90,.28);color:transparent;transition:color .4s;}
+.bc:hover .bc-typo{color:rgba(200,164,90,.1);}
+.bc-sw{display:flex;flex-direction:column;width:100%;height:100%;}
+.sw{flex:1;transition:flex .5s;}
+.sw:hover{flex:3;}
+.sw1{background:var(--gold);}.sw2{background:#191926;}.sw3{background:var(--ink);}.sw4{background:rgba(200,164,90,.22);}
+.bc-logo{text-align:center;}
+.bc-lw{font-family:'Syncopate',sans-serif;font-size:.95rem;letter-spacing:.3em;color:var(--white);display:block;}
+.bc-ls{font-size:.46rem;letter-spacing:.5em;color:var(--gold);text-transform:uppercase;display:block;margin-top:6px;}
+.bc-pat{position:absolute;inset:0;background-image:repeating-linear-gradient(45deg,rgba(200,164,90,.05) 0px,rgba(200,164,90,.05) 1px,transparent 1px,transparent 11px);}
+.bc-pt{position:relative;z-index:1;font-family:'Cormorant Garamond',serif;font-size:.88rem;font-style:italic;color:rgba(200,164,90,.38);padding:18px;text-align:center;}
+
+.brand-steps{margin-top:44px;}
+.bstep{display:grid;grid-template-columns:40px 1fr 22px;gap:18px;align-items:center;padding:24px 0;border-bottom:1px solid var(--gold-line);cursor:none;transition:padding-left .3s;}
+.brand-steps .bstep:first-child{border-top:1px solid var(--gold-line);}
+.bstep:hover{padding-left:8px;}
+.bs-n{font-family:'Cormorant Garamond',serif;font-size:1.35rem;color:var(--dim);}
+.bs-t{font-size:.78rem;color:var(--text);margin-bottom:5px;}
+.bs-d{font-size:.72rem;color:var(--mid);line-height:1.75;}
+.bs-arr{color:var(--dim);font-size:.9rem;transition:all .3s;}
+.bstep:hover .bs-arr{color:var(--gold);transform:translateX(4px);}
+
+/* ── DIGITAL ── */
+.ch-cards{display:flex;flex-direction:column;gap:1px;background:var(--gold-line);border:1px solid var(--gold-line);margin-top:44px;}
+.ch{background:var(--ink2);padding:34px 38px;transition:background .3s;cursor:none;}
+.ch:hover{background:var(--ink3);}
+.ch-name{font-family:'Cormorant Garamond',serif;font-size:1.45rem;color:var(--white);margin-bottom:10px;}
+.ch-desc{font-size:.76rem;color:var(--mid);line-height:1.9;}
+.ch-met{display:flex;align-items:baseline;gap:10px;margin-top:16px;}
+.ch-mv{font-family:'Cormorant Garamond',serif;font-size:1.9rem;color:var(--gold);font-weight:300;}
+.ch-ml{font-size:.56rem;color:var(--dim);letter-spacing:.15em;text-transform:uppercase;}
+
+.dchart{margin-top:44px;}
+.drow{display:flex;align-items:center;gap:14px;margin-bottom:18px;}
+.dlbl{font-size:.6rem;color:var(--dim);text-transform:uppercase;letter-spacing:.12em;width:96px;flex-shrink:0;}
+.dtrk{flex:1;height:3px;background:rgba(200,164,90,.08);}
+.dbar{height:100%;background:linear-gradient(90deg,rgba(200,164,90,.45),var(--gold));width:0;transition:width 1.2s cubic-bezier(.16,1,.3,1);}
+.dval{font-family:'Syncopate',sans-serif;font-size:.48rem;color:var(--gold);width:28px;flex-shrink:0;text-align:right;}
+
+/* ── INFLUENCER ── */
+.tier-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--gold-line);border:1px solid var(--gold-line);margin-top:44px;}
+.tier{background:var(--ink2);padding:44px 34px;position:relative;overflow:hidden;transition:background .4s;}
+.tier:hover{background:var(--ink3);}
+.tier.feat{background:var(--ink3);border:1px solid rgba(200,164,90,.26);}
+.tier.feat::before{content:'FEATURED';position:absolute;top:14px;right:-30px;padding:4px 48px;background:var(--gold);color:var(--ink);font-family:'Syncopate',sans-serif;font-size:.4rem;letter-spacing:.22em;transform:rotate(45deg);}
+.tier-name{font-family:'Cormorant Garamond',serif;font-size:1.35rem;color:var(--white);margin-bottom:5px;}
+.tier-reach{font-size:.56rem;letter-spacing:.18em;color:var(--gold);text-transform:uppercase;margin-bottom:20px;}
+.tier-ul{list-style:none;display:flex;flex-direction:column;gap:9px;}
+.tier-ul li{font-size:.72rem;color:var(--mid);display:flex;align-items:baseline;gap:8px;}
+.tier-ul li::before{content:'—';color:var(--dim);flex-shrink:0;font-size:.56rem;}
+
+.ip-list{margin-top:44px;border-top:1px solid var(--gold-line);}
+.ip{display:flex;gap:22px;align-items:flex-start;padding:28px 0;border-bottom:1px solid var(--gold-line);transition:padding-left .3s;}
+.ip:hover{padding-left:8px;}
+.ip-n{width:34px;height:34px;border:1px solid var(--gold-line);border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:.95rem;color:var(--gold);transition:all .3s;margin-top:2px;}
+.ip:hover .ip-n{border-color:var(--gold);background:var(--gold-glow);}
+.ip-t{font-size:.78rem;color:var(--text);margin-bottom:5px;}
+.ip-d{font-size:.74rem;color:var(--mid);line-height:1.82;}
+
+/* ── TESTIMONIALS ── */
+.test-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--gold-line);border:1px solid var(--gold-line);margin-top:80px;}
+.test-card{background:var(--ink2);padding:64px;position:relative;overflow:hidden;transition:background .4s;}
+.test-card:hover{background:var(--ink3);}
+.test-card.w{grid-column:span 2;background:var(--ink3);}
+.test-mark{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:6rem;color:rgba(200,164,90,.08);line-height:.5;position:absolute;top:38px;left:42px;pointer-events:none;}
+.test-stars{color:var(--gold);font-size:.66rem;letter-spacing:5px;margin-bottom:18px;}
+.test-txt{font-family:'Cormorant Garamond',serif;font-size:1.05rem;font-style:italic;font-weight:300;color:var(--text);line-height:1.95;position:relative;z-index:1;margin-bottom:30px;}
+.test-card.w .test-txt{font-size:1.4rem;}
+.test-auth{display:flex;align-items:center;gap:14px;}
+.test-av{width:38px;height:38px;border-radius:50%;border:1px solid var(--gold-line);background:var(--gold-glow);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;color:var(--gold);font-size:.95rem;}
+.test-nm{font-size:.66rem;letter-spacing:.15em;text-transform:uppercase;color:var(--text);}
+.test-ro{font-size:.6rem;color:var(--mid);margin-top:3px;}
+.test-badge{position:absolute;bottom:22px;right:24px;padding:4px 11px;border:1px solid var(--gold-line);font-size:.5rem;letter-spacing:.18em;color:var(--dim);text-transform:uppercase;}
+
+/* ── CTA ── */
+.cta-s{background:var(--ink2);text-align:center;position:relative;overflow:hidden;padding:168px 88px;}
+.cta-rings{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;}
+.cr{position:absolute;border-radius:50%;border:1px solid rgba(200,164,90,.055);top:50%;left:50%;transform:translate(-50%,-50%);}
+.cr1{width:260px;height:260px;animation:cring 6s ease-out infinite;}
+.cr2{width:430px;height:430px;animation:cring 6s ease-out 1.5s infinite;}
+.cr3{width:600px;height:600px;animation:cring 6s ease-out 3s infinite;}
+@keyframes cring{0%{opacity:.8;transform:translate(-50%,-50%) scale(.82);}100%{opacity:0;transform:translate(-50%,-50%) scale(1.18);}}
+.cta-in{position:relative;z-index:1;}
+.cta-H{font-family:'Cormorant Garamond',serif;font-size:clamp(3.4rem,7vw,7.2rem);font-weight:300;color:var(--white);line-height:1.04;margin-bottom:28px;}
+.cta-H em{font-style:italic;color:var(--gold);}
+.cta-sub{font-size:.86rem;color:var(--mid);max-width:460px;margin:0 auto 52px;line-height:2.05;}
+.cta-btns{display:flex;gap:18px;justify-content:center;}
+.cta-note{margin-top:36px;font-size:.6rem;color:var(--dim);letter-spacing:.1em;display:flex;align-items:center;justify-content:center;gap:16px;}
+.cta-dot{width:3px;height:3px;border-radius:50%;background:var(--dim);}
+
+/* ── MODAL ── */
+#MOD{position:fixed;inset:0;z-index:9990;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s;}
+#MOD.open{opacity:1;visibility:visible;}
+.mod-bg{position:absolute;inset:0;background:rgba(6,6,8,.96);backdrop-filter:blur(20px);}
+.mod-box{position:relative;z-index:1;background:var(--ink2);border:1px solid var(--gold-line);width:100%;max-width:660px;max-height:90vh;overflow-y:auto;transform:translateY(26px);transition:transform .4s cubic-bezier(.16,1,.3,1);}
+#MOD.open .mod-box{transform:none;}
+.mod-hd{padding:40px 52px 28px;border-bottom:1px solid var(--gold-line);display:flex;align-items:center;justify-content:space-between;}
+.mod-title{font-family:'Cormorant Garamond',serif;font-size:1.9rem;font-weight:300;color:var(--white);}
+.mod-title em{font-style:italic;color:var(--gold);}
+.mod-x{width:34px;height:34px;border:1px solid var(--gold-line);display:flex;align-items:center;justify-content:center;color:var(--mid);font-size:.95rem;transition:all .3s;}
+.mod-x:hover{border-color:var(--gold);color:var(--gold);}
+.mod-body{padding:36px 52px 52px;}
+.fg{display:flex;flex-direction:column;gap:7px;margin-bottom:18px;}
+.fgr{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+label{font-size:.54rem;letter-spacing:.26em;text-transform:uppercase;color:var(--dim);}
+input,select,textarea{background:var(--ink3);border:1px solid var(--gold-line);padding:12px 16px;color:var(--text);font-family:'Jost',sans-serif;font-size:.82rem;font-weight:300;outline:none;width:100%;transition:border-color .3s;}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);}
+select{appearance:none;cursor:none;}
+textarea{resize:vertical;min-height:100px;}
+.f-submit{width:100%;margin-top:26px;padding:17px;background:var(--gold);color:var(--ink);font-family:'Syncopate',sans-serif;font-size:.58rem;letter-spacing:.24em;position:relative;overflow:hidden;transition:box-shadow .3s;}
+.f-submit::before{content:'';position:absolute;inset:0;background:var(--white);transform:translateX(-101%);transition:transform .4s cubic-bezier(.16,1,.3,1);}
+.f-submit:hover{box-shadow:0 0 30px rgba(200,164,90,.25);}
+.f-submit:hover::before{transform:none;}
+.f-submit span{position:relative;z-index:1;}
+
+/* ── FOOTER ── */
+footer{background:var(--ink);border-top:1px solid var(--gold-line);padding:100px 88px 44px;}
+.ft-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:60px;margin-bottom:72px;}
+.ft-logo{font-family:'Syncopate',sans-serif;font-size:.88rem;font-weight:700;letter-spacing:.26em;color:var(--white);}
+.ft-logo span{color:var(--gold);}
+.ft-sub{font-size:.42rem;letter-spacing:.44em;color:var(--dim);margin-top:4px;text-transform:uppercase;}
+.ft-desc{font-size:.78rem;color:var(--mid);line-height:1.9;max-width:250px;margin-top:20px;}
+.ft-soc{display:flex;gap:8px;margin-top:26px;}
+.soc{width:32px;height:32px;border:1px solid var(--gold-line);display:flex;align-items:center;justify-content:center;font-size:.64rem;color:var(--dim);transition:all .3s;text-decoration:none;}
+.soc:hover{border-color:var(--gold);color:var(--gold);background:var(--gold-glow);}
+.fc-t{font-family:'Syncopate',sans-serif;font-size:.5rem;letter-spacing:.36em;text-transform:uppercase;color:var(--gold);margin-bottom:22px;}
+.fc-links{list-style:none;display:flex;flex-direction:column;gap:11px;}
+.fc-links a{font-size:.76rem;color:var(--mid);transition:all .3s;}
+.fc-links a:hover{color:var(--gold);padding-left:6px;}
+.ft-awards{border-top:1px solid var(--gold-line);border-bottom:1px solid var(--gold-line);padding:26px 0;margin-bottom:34px;display:flex;gap:36px;flex-wrap:wrap;align-items:center;}
+.aw{display:flex;align-items:center;gap:9px;}
+.aw-ic{color:var(--gold);font-size:.8rem;}
+.aw-t{font-size:.6rem;color:var(--dim);letter-spacing:.08em;}
+.aw-dv{width:1px;height:18px;background:var(--gold-line);}
+.ft-bot{display:flex;justify-content:space-between;align-items:center;}
+.ft-copy{font-size:.62rem;color:var(--dim);}
+.ft-leg{display:flex;gap:20px;}
+.ft-leg a{font-size:.62rem;color:var(--dim);transition:color .3s;}
+.ft-leg a:hover{color:var(--gold);}
+
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="CUR"><div id="CD"></div><div id="CR"></div></div>
+
+<!-- LOADER -->
+<div id="LDR">
+  <div class="ld-name">SYLECTIVE <em>MEDIA</em></div>
+  <div class="ld-track"><div class="ld-fill"></div></div>
+</div>
+
+<!-- ═══ NAV ═══ -->
+<nav id="NAV">
+  <a href="#HERO" class="logo">SYLECTIVE <span>MEDIA</span><sub>Group — Est. 2018</sub></a>
+  <ul class="nav-links">
+    <li class="nav-drop-wrap">
+      <a href="#SVC">Services ▾</a>
+      <div class="nav-drop">
+        <a href="#SVC" class="dd-link">Media Relations</a>
+        <a href="#MT" class="dd-link">Media Training</a>
+        <a href="#SVC" class="dd-link">Content Publishing</a>
+        <a href="#ROY" class="dd-link">Royalty Administration</a>
+        <a href="#BRAND" class="dd-link">Branding</a>
+        <a href="#DIG" class="dd-link">Digital Marketing</a>
+        <a href="#INF" class="dd-link">Influencer Management</a>
+      </div>
+    </li>
+    <li class="nav-drop-wrap">
+      <a href="#ABOUT">About ▾</a>
+      <div class="nav-drop">
+        <a href="#ABOUT" class="dd-link">Our Story</a>
+        <a href="#PROC" class="dd-link">Our Process</a>
+        <a href="#TEST" class="dd-link">Client Results</a>
+      </div>
+    </li>
+    <li><a href="#PROC">Process</a></li>
+    <li><a href="#TEST">Work</a></li>
+  </ul>
+  <a href="#" class="nav-btn" id="NAVCTA"><span>Get Started</span></a>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section id="HERO">
+  <div class="h-glow hg1"></div>
+  <div class="h-glow hg2"></div>
+  <div class="h-vline"></div>
+
+  <div class="h-eyebrow"><span class="h-eyebrow-line"></span>Premium Media Group — Est. 2018</div>
+
+  <h1 class="h-title">
+    <span class="ln"><span class="wd" data-d="700">We Shape</span></span>
+    <span class="ln"><span class="wd" data-d="880"><em>Narratives</em></span></span>
+    <span class="ln"><span class="wd ghost" data-d="1060">That Endure.</span></span>
+  </h1>
+
+  <p class="h-sub">From media relations to influencer management — Sylective Media Group engineers cultural moments that define brands and transform ambition into lasting legacy.</p>
+
+  <div class="h-btns">
+    <a href="#" class="btn-g" id="HEROCTA"><span>Schedule a Consultation</span></a>
+    <a href="#SVC" class="btn-o">Explore Services</a>
+  </div>
+
+  <div class="h-scroll"><div class="h-scroll-line"></div><span class="h-scroll-txt">Scroll to explore</span></div>
+
+  <div class="h-ticker">
+    <div class="tk-inner">
+      <div class="tk-seg"><div class="tk-gem"></div><span>Media Relations</span></div>
+      <div class="tk-seg"><div class="tk-gem"></div><span>Media Training</span></div>
+      <div class="tk-seg"><div class="tk-gem"></div><span>Content Publishing</span></div>
+      <div class="tk-seg"><div class="tk-gem"></div><span>Royalty Administration</span></div>
+      <div class="tk-seg"><div class="tk-gem"></div><span>Branding</span></div>
+      <div class="tk-seg"><div class="tk-gem"></div><span>Digital Marketing</span></div>
+      <div class="tk-seg"><div class="tk-gem"></div><span>Influencer Management</span></div>
+      <div class="tk-seg"><div class="tk-gem"></div><span>Media Relations</span></div>
+      <div class="tk-seg"><div class="tk-gem"></div><span>Media Training</span></div>
+      <div class="tk-seg"><div class="tk-gem"></div><span>Content Publishing</span></div>
+      <div class="tk-seg"><div class="tk-gem"></div><span>Royalty Administration</span></div>
+      <div class="tk-seg"><div class="tk-gem"></div><span>Branding</span></div>
+      <div class="tk-seg"><div class="tk-gem"></div><span>Digital Marketing</span></div>
+      <div class="tk-seg"><div class="tk-gem"></div><span>Influencer Management</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ STATS ═══ -->
+<div class="stats-wrap">
+  <div class="stats-grid">
+    <div class="stat rv t1"><div class="stat-n">500<sup>+</sup></div><div class="stat-l">Clients Served</div><div class="stat-d">Across entertainment, sports, tech &amp; fashion verticals</div></div>
+    <div class="stat rv t2"><div class="stat-n">$2<sup>B</sup></div><div class="stat-l">Royalties Managed</div><div class="stat-d">Transparent, end-to-end creator administration</div></div>
+    <div class="stat rv t3"><div class="stat-n">7<sup>+</sup></div><div class="stat-l">Years of Excellence</div><div class="stat-d">Building cultural legacies since 2018</div></div>
+    <div class="stat rv t4"><div class="stat-n">98<sup>%</sup></div><div class="stat-l">Client Retention</div><div class="stat-d">Industry-leading satisfaction and renewal rate</div></div>
+  </div>
+</div>
+
+<!-- ═══ SERVICES ═══ -->
+<section id="SVC" class="s-pos wrap xl">
+  <div class="svc-head rv">
+    <div>
+      <div class="eye">What We Do</div>
+      <h2 class="H">A Full Spectrum of<br><em>Media Excellence</em></h2>
+    </div>
+    <div class="svc-head-right rv t2">
+      <div class="svc-num-big">07</div>
+      <p class="body" style="max-width:290px;margin-top:12px">Seven integrated disciplines. One unified strategy. Built entirely around your vision.</p>
+    </div>
+  </div>
+
+  <div class="svc-list rv t1">
+    <div class="svc-row"><div class="svc-col-n">01</div><div class="svc-col-main"><div class="svc-name">Media Relations</div><div class="svc-tags"><span class="tag">Press Strategy</span><span class="tag">Crisis Comms</span><span class="tag">Journalist Relations</span></div></div><div class="svc-col-desc">Strategic press campaigns and journalist relations that position your brand at the forefront of every conversation that matters. We build and maintain the media relationships that shape public perception for the long term.</div><div class="svc-col-arr">→</div></div>
+    <div class="svc-row"><div class="svc-col-n">02</div><div class="svc-col-main"><div class="svc-name">Media Training</div><div class="svc-tags"><span class="tag">On-Camera</span><span class="tag">Executive Coaching</span><span class="tag">Keynotes</span></div></div><div class="svc-col-desc">Executive coaching, on-camera confidence, and message mastery — so every spokesperson commands any room, camera, or microphone with authority and precision. From C-suite leaders to emerging spokespeople.</div><div class="svc-col-arr">→</div></div>
+    <div class="svc-row"><div class="svc-col-n">03</div><div class="svc-col-main"><div class="svc-name">Content Publishing</div><div class="svc-tags"><span class="tag">Editorial</span><span class="tag">Production</span><span class="tag">Distribution</span></div></div><div class="svc-col-desc">Editorial strategy, multimedia production, and multi-platform distribution that builds audiences and drives the cultural conversations worth having. Content that earns its place rather than interrupting the feed.</div><div class="svc-col-arr">→</div></div>
+    <div class="svc-row"><div class="svc-col-n">04</div><div class="svc-col-main"><div class="svc-name">Publishing &amp; Royalty Administration</div><div class="svc-tags"><span class="tag">IP Protection</span><span class="tag">Licensing</span><span class="tag">Rights Management</span></div></div><div class="svc-col-desc">End-to-end rights management, licensing strategy, and royalty tracking ensuring every creator is compensated fully and transparently — across every platform and territory worldwide.</div><div class="svc-col-arr">→</div></div>
+    <div class="svc-row"><div class="svc-col-n">05</div><div class="svc-col-main"><div class="svc-name">Branding</div><div class="svc-tags"><span class="tag">Identity</span><span class="tag">Positioning</span><span class="tag">Voice &amp; Tone</span></div></div><div class="svc-col-desc">Identity systems, visual strategy, and brand architecture that forge emotional connections and build unshakeable market authority. We don't decorate brands — we architect them from the foundation up.</div><div class="svc-col-arr">→</div></div>
+    <div class="svc-row"><div class="svc-col-n">06</div><div class="svc-col-main"><div class="svc-name">Digital Marketing</div><div class="svc-tags"><span class="tag">Paid Media</span><span class="tag">SEO</span><span class="tag">Analytics</span></div></div><div class="svc-col-desc">Data-driven campaigns across every digital touchpoint with creative that stops the scroll and drives measurable, scalable results. Accountability to revenue, not vanity metrics.</div><div class="svc-col-arr">→</div></div>
+    <div class="svc-row"><div class="svc-col-n">07</div><div class="svc-col-main"><div class="svc-name">Influencer Management</div><div class="svc-tags"><span class="tag">Talent</span><span class="tag">Partnerships</span><span class="tag">Brand Deals</span></div></div><div class="svc-col-desc">Full-service talent management, brand partnership brokering, and campaign strategy for the world's most sought-after digital voices and creators — from micro-tier to global icons.</div><div class="svc-col-arr">→</div></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="mq-wrap"><div class="mq-inner"><div class="mi"><span class="mi-s">✦</span><span class="mi-t">Award-Winning Strategy</span></div><div class="mi"><span class="mi-s">✦</span><span class="mi-t">Cultural Impact</span></div><div class="mi"><span class="mi-s">✦</span><span class="mi-t">Global Reach</span></div><div class="mi"><span class="mi-s">✦</span><span class="mi-t">Brand Legacy</span></div><div class="mi"><span class="mi-s">✦</span><span class="mi-t">Creative Excellence</span></div><div class="mi"><span class="mi-s">✦</span><span class="mi-t">Enterprise Trusted</span></div><div class="mi"><span class="mi-s">✦</span><span class="mi-t">Award-Winning Strategy</span></div><div class="mi"><span class="mi-s">✦</span><span class="mi-t">Cultural Impact</span></div><div class="mi"><span class="mi-s">✦</span><span class="mi-t">Global Reach</span></div><div class="mi"><span class="mi-s">✦</span><span class="mi-t">Brand Legacy</span></div><div class="mi"><span class="mi-s">✦</span><span class="mi-t">Creative Excellence</span></div><div class="mi"><span class="mi-s">✦</span><span class="mi-t">Enterprise Trusted</span></div></div></div>
+
+<!-- ═══ ABOUT ═══ -->
+<section id="ABOUT" class="s-pos about-bg wrap xl">
+  <div class="about-grid">
+    <div class="about-visual rvl">
+      <div class="av-frame">
+        <div class="av-art">
+          <div class="av-ring"></div><div class="av-ring"></div><div class="av-ring"></div><div class="av-ring"></div>
+          <div class="av-spk"><div class="av-sp"></div><div class="av-sp"></div><div class="av-sp"></div><div class="av-sp"></div></div>
+        </div>
+      </div>
+      <div class="av-acc av-acc-1"></div>
+      <div class="av-acc av-acc-2"></div>
+      <div class="av-chip av-c1"><div class="av-cn">500+</div><div class="av-cl">Clients Served</div></div>
+      <div class="av-chip av-c2"><div class="av-cn">$2B</div><div class="av-cl">Revenue Generated</div></div>
+    </div>
+    <div class="about-content rvr">
+      <div class="eye">Our Philosophy</div>
+      <h2 class="H">We Don't Just Tell Stories —<br>We <em>Build Legacies</em></h2>
+      <blockquote class="about-quote">"The most powerful brands don't just communicate — they resonate across generations. That is the standard we hold ourselves and every client to."</blockquote>
+      <div class="about-copy">
+        <p>Sylective Media Group was founded in 2018 on a singular conviction: every brand, artist, and organization has a story worth telling at the highest possible level.</p>
+        <p>We bring together strategists, creatives, and media veterans to craft narratives that don't just make noise — they make history. From boardrooms to broadcast studios, we've guided hundreds of clients through defining moments that shape careers and shift public perception.</p>
+        <p>We are not a vendor. We are your strategic partner — embedded in your vision and accountable to your legacy.</p>
+      </div>
+      <div class="about-vals">
+        <div class="val"><div class="val-ic">◎</div><div class="val-t">Strategic Vision</div><div class="val-d">Every decision anchored in long-term brand equity, not short-term attention.</div></div>
+        <div class="val"><div class="val-ic">◈</div><div class="val-t">Creative Excellence</div><div class="val-d">Work that earns its place in culture rather than interrupting it.</div></div>
+        <div class="val"><div class="val-ic">◆</div><div class="val-t">Measured Results</div><div class="val-d">Accountability to data, with the discipline to act on what it reveals.</div></div>
+        <div class="val"><div class="val-ic">✦</div><div class="val-t">White-Glove Service</div><div class="val-d">Senior-level attention from day one through every milestone.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CLIENTS -->
+<div class="cli-wrap rv">
+  <p class="cli-label">Trusted by industry leaders worldwide</p>
+  <div class="cli-row">
+    <span class="cli-n">Vanguard Entertainment</span>
+    <span class="cli-n">Meridian Music Group</span>
+    <span class="cli-n">Nova Sports</span>
+    <span class="cli-n">Prestige Brands Co.</span>
+    <span class="cli-n">Lumina Fashion</span>
+    <span class="cli-n">Orion Digital</span>
+  </div>
+</div>
+
+<!-- ═══ PROCESS ═══ -->
+<section id="PROC" class="s-pos proc-bg wrap xl">
+  <div class="proc-hd rv">
+    <div class="eye" style="justify-content:center">How We Work</div>
+    <h2 class="H" style="text-align:center">The <em>Sylective</em> Process</h2>
+    <p class="body" style="text-align:center;margin-top:18px">A proven four-phase methodology that transforms vision into measurable, lasting impact.</p>
+  </div>
+  <div class="proc-grid rv t1">
+    <div class="proc-step"><div class="proc-ring"><span class="proc-rn">I</span></div><div class="proc-title">Discovery</div><div class="proc-body">Deep immersion in your brand, audience, and ambitions to uncover the story only you can tell.</div><ul class="proc-ul"><li>Brand audit &amp; competitive landscape</li><li>Stakeholder interviews &amp; goal alignment</li><li>Audience persona development</li><li>Opportunity &amp; gap analysis</li></ul></div>
+    <div class="proc-step"><div class="proc-ring"><span class="proc-rn">II</span></div><div class="proc-title">Strategy</div><div class="proc-body">A bespoke blueprint covering every media touchpoint, message, and milestone on your journey.</div><ul class="proc-ul"><li>Campaign architecture &amp; messaging</li><li>Channel selection &amp; media planning</li><li>KPI &amp; success metrics framework</li><li>Timeline &amp; resource allocation</li></ul></div>
+    <div class="proc-step"><div class="proc-ring"><span class="proc-rn">III</span></div><div class="proc-title">Execution</div><div class="proc-body">Flawless delivery backed by our global network of media, creative, and industry professionals.</div><ul class="proc-ul"><li>Creative production &amp; delivery</li><li>Media outreach &amp; activation</li><li>Real-time monitoring &amp; optimizing</li><li>Weekly client reviews</li></ul></div>
+    <div class="proc-step"><div class="proc-ring"><span class="proc-rn">IV</span></div><div class="proc-title">Legacy</div><div class="proc-body">Continuous optimization ensuring your brand compounds in value and resonance over time.</div><ul class="proc-ul"><li>Impact measurement &amp; ROI reporting</li><li>Brand equity tracking</li><li>Strategy evolution &amp; scaling</li><li>Long-term partnership &amp; advisory</li></ul></div>
+  </div>
+</section>
+
+<!-- ═══ MEDIA TRAINING ═══ -->
+<div class="sdiv"><div class="sdiv-in"><div class="sdl"></div><div class="sdd"></div><span class="sdt">Media Training</span><div class="sdd"></div><div class="sdl"></div></div></div>
+<section id="MT" class="s-pos wrap xl">
+  <div class="two">
+    <div class="rvl">
+      <div class="eye">Service Deep-Dive</div>
+      <h2 class="H">Media Training<br><em>Programs</em></h2>
+      <p class="body" style="margin-top:20px;max-width:400px">We build spokespeople who command authority in every media environment — from live television to hostile press conferences.</p>
+      <div class="acc">
+        <div class="acc-item"><div class="acc-hd" onclick="toggleAcc(this)"><span class="acc-lbl">Executive Media Coaching</span><div class="acc-ic">+</div></div><div class="acc-bd"><div class="acc-in">One-on-one sessions with senior media trainers covering message development, delivery techniques, body language, and handling difficult questions with confidence. Includes video review and performance analysis.</div></div></div>
+        <div class="acc-item"><div class="acc-hd" onclick="toggleAcc(this)"><span class="acc-lbl">On-Camera Mastery</span><div class="acc-ic">+</div></div><div class="acc-bd"><div class="acc-in">Studio-based training for broadcast and digital media. Covers lighting, framing, eye-line, pacing, and the nuances between live TV, pre-recorded interviews, and virtual appearances.</div></div></div>
+        <div class="acc-item"><div class="acc-hd" onclick="toggleAcc(this)"><span class="acc-lbl">Crisis Communication Training</span><div class="acc-ic">+</div></div><div class="acc-bd"><div class="acc-in">High-pressure scenario simulations for the unexpected. Hostile interview drills, social media crisis scenarios, and real-time decision frameworks used by Fortune 500 communications teams.</div></div></div>
+        <div class="acc-item"><div class="acc-hd" onclick="toggleAcc(this)"><span class="acc-lbl">Public Speaking &amp; Keynote Development</span><div class="acc-ic">+</div></div><div class="acc-bd"><div class="acc-in">End-to-end support for keynotes and panels. We work on structure, storytelling, vocal delivery, and stage presence to ensure every presentation leaves a lasting impression on every audience.</div></div></div>
+        <div class="acc-item"><div class="acc-hd" onclick="toggleAcc(this)"><span class="acc-lbl">Team &amp; C-Suite Workshops</span><div class="acc-ic">+</div></div><div class="acc-bd"><div class="acc-in">Group intensives for leadership teams and communications departments. Full-day or multi-day formats, customized to your industry, key messages, and most common media scenarios.</div></div></div>
+      </div>
+    </div>
+    <div class="rvr">
+      <div class="bc-screen">
+        <div class="bc-lights"><div class="bc-lt"></div><div class="bc-lt"></div><div class="bc-lt"></div></div>
+        <div class="bc-fig"><div class="bc-sil"></div><div class="bc-base"></div></div>
+        <div class="bc-bar"><span class="bc-bar-t">Sylective Training Studio</span><span class="bc-live"><span class="bc-dot"></span>Live Session</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ ROYALTIES ═══ -->
+<div class="sdiv"><div class="sdiv-in"><div class="sdl"></div><div class="sdd"></div><span class="sdt">Publishing &amp; Royalties</span><div class="sdd"></div><div class="sdl"></div></div></div>
+<section id="ROY" class="s-pos about-bg wrap xl">
+  <div class="two">
+    <div class="rvl">
+      <div class="dash">
+        <div class="dash-hd"><span class="dash-ht">Royalty Dashboard</span><span class="dash-lv"><span class="bc-dot"></span>Live Data</span></div>
+        <div class="dash-ms"><div class="dm"><div class="dm-n">$4.2M</div><div class="dm-l">Collected</div></div><div class="dm"><div class="dm-n">147</div><div class="dm-l">Licenses</div></div><div class="dm"><div class="dm-n">Q1 '25</div><div class="dm-l">Last Report</div></div></div>
+        <div class="dash-ch"><div class="dash-chl">Quarterly Royalty Income</div><div class="bars"><div class="bar" style="height:44%;animation-delay:.1s"></div><div class="bar" style="height:60%;animation-delay:.15s"></div><div class="bar" style="height:52%;animation-delay:.2s"></div><div class="bar" style="height:78%;animation-delay:.25s"></div><div class="bar" style="height:68%;animation-delay:.3s"></div><div class="bar" style="height:88%;animation-delay:.35s"></div><div class="bar" style="height:72%;animation-delay:.4s"></div><div class="bar" style="height:100%;animation-delay:.45s"></div></div></div>
+        <div class="dash-st">
+          <div class="dstr"><span class="dstr-dot"></span><span class="dstr-n">Streaming Platforms</span><div class="dstr-trk"><div class="dstr-fill" style="width:78%"></div></div><span class="dstr-v">$1.8M</span></div>
+          <div class="dstr"><span class="dstr-dot"></span><span class="dstr-n">Sync Licensing</span><div class="dstr-trk"><div class="dstr-fill" style="width:55%"></div></div><span class="dstr-v">$940K</span></div>
+          <div class="dstr"><span class="dstr-dot"></span><span class="dstr-n">Print &amp; Digital Publishing</span><div class="dstr-trk"><div class="dstr-fill" style="width:42%"></div></div><span class="dstr-v">$620K</span></div>
+          <div class="dstr"><span class="dstr-dot"></span><span class="dstr-n">Broadcast &amp; Performance</span><div class="dstr-trk"><div class="dstr-fill" style="width:30%"></div></div><span class="dstr-v">$460K</span></div>
+          <div class="dstr"><span class="dstr-dot"></span><span class="dstr-n">International Territories</span><div class="dstr-trk"><div class="dstr-fill" style="width:22%"></div></div><span class="dstr-v">$380K</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="rvr">
+      <div class="eye">Publishing &amp; Rights</div>
+      <h2 class="H">Your Intellectual Property,<br><em>Protected</em></h2>
+      <p class="body" style="margin-top:20px">We manage the full lifecycle of your creative rights — from registration and licensing to collection and transparent reporting.</p>
+      <div class="rsvc">
+        <div class="rs"><span class="rs-ic">◆</span><div><div class="rs-t">Copyright Registration &amp; IP Protection</div><div class="rs-d">We register and protect all creative works across domestic and international jurisdictions, building a comprehensive IP portfolio that grows in value over time.</div></div></div>
+        <div class="rs"><span class="rs-ic">◇</span><div><div class="rs-t">Licensing Strategy &amp; Deal Negotiation</div><div class="rs-d">From sync placements to brand partnerships, we identify licensing opportunities and negotiate terms that maximize the value of your creative catalogue.</div></div></div>
+        <div class="rs"><span class="rs-ic">◎</span><div><div class="rs-t">Royalty Collection &amp; Transparent Reporting</div><div class="rs-d">We track every revenue stream across all platforms and territories, delivering clear quarterly reports and ensuring nothing falls through the cracks.</div></div></div>
+        <div class="rs"><span class="rs-ic">◈</span><div><div class="rs-t">Publishing Deal Structuring &amp; Auditing</div><div class="rs-d">We review existing agreements for underpayment, renegotiate legacy deals, and structure new contracts that protect your long-term creative interests.</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ BRANDING ═══ -->
+<div class="sdiv"><div class="sdiv-in"><div class="sdl"></div><div class="sdd"></div><span class="sdt">Branding</span><div class="sdd"></div><div class="sdl"></div></div></div>
+<section id="BRAND" class="s-pos wrap xl">
+  <div class="two">
+    <div class="rvl">
+      <div class="eye">Brand Identity</div>
+      <h2 class="H">Brands That<br><em>Command</em> Rooms</h2>
+      <p class="body" style="margin-top:20px;max-width:400px">We don't decorate brands — we architect them. Every visual decision and every word is engineered to create authority and emotional resonance.</p>
+      <div class="brand-steps">
+        <div class="bstep"><div class="bs-n">01</div><div><div class="bs-t">Brand Discovery &amp; Audit</div><div class="bs-d">Analysis of your current equity, competitive positioning, and untapped narrative opportunities.</div></div><div class="bs-arr">→</div></div>
+        <div class="bstep"><div class="bs-n">02</div><div><div class="bs-t">Visual Identity System</div><div class="bs-d">Logo, typography, color system, and all supporting visual elements built for maximum impact.</div></div><div class="bs-arr">→</div></div>
+        <div class="bstep"><div class="bs-n">03</div><div><div class="bs-t">Voice &amp; Messaging Architecture</div><div class="bs-d">Brand voice guidelines, core messaging hierarchy, and communication frameworks for every channel.</div></div><div class="bs-arr">→</div></div>
+        <div class="bstep"><div class="bs-n">04</div><div><div class="bs-t">Brand Guidelines &amp; Asset Library</div><div class="bs-d">Living brand standards documentation and a fully organized digital asset library built for scale.</div></div><div class="bs-arr">→</div></div>
+        <div class="bstep"><div class="bs-n">05</div><div><div class="bs-t">Brand Experience Design</div><div class="bs-d">Every customer touchpoint mapped and designed for consistency — digital, physical, and experiential.</div></div><div class="bs-arr">→</div></div>
+      </div>
+    </div>
+    <div class="rvr">
+      <div class="brand-canvas">
+        <div class="bc"><div class="bc-typo">Aa</div></div>
+        <div class="bc"><div class="bc-sw"><div class="sw sw1"></div><div class="sw sw2"></div><div class="sw sw3"></div><div class="sw sw4"></div></div></div>
+        <div class="bc"><div class="bc-logo"><span class="bc-lw">SYLECTIVE</span><span class="bc-ls">Media Group</span></div></div>
+        <div class="bc"><div class="bc-pat"></div><div class="bc-pt">"Brand is the sum of every experience your audience has ever had with you."</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ DIGITAL ═══ -->
+<div class="sdiv"><div class="sdiv-in"><div class="sdl"></div><div class="sdd"></div><span class="sdt">Digital Marketing</span><div class="sdd"></div><div class="sdl"></div></div></div>
+<section id="DIG" class="s-pos about-bg wrap xl">
+  <div class="two">
+    <div class="rvl">
+      <div class="eye">Digital Marketing</div>
+      <h2 class="H">Performance at<br><em>Scale</em></h2>
+      <p class="body" style="margin-top:20px;max-width:380px">Data-driven, creatively led campaigns across every channel — built for brands that don't settle for average results.</p>
+      <div class="ch-cards">
+        <div class="ch"><div class="ch-name">Paid Social &amp; Search</div><div class="ch-desc">Precision-targeted advertising across Meta, TikTok, Google, and LinkedIn — from awareness to conversion, every dollar optimized for measurable returns.</div><div class="ch-met"><span class="ch-mv">4.8×</span><span class="ch-ml">Average ROAS</span></div></div>
+        <div class="ch"><div class="ch-name">SEO &amp; Content Marketing</div><div class="ch-desc">Technical SEO, editorial strategy, and content production that builds organic authority and drives compounding long-term traffic growth.</div><div class="ch-met"><span class="ch-mv">312%</span><span class="ch-ml">Avg. Organic Growth</span></div></div>
+        <div class="ch"><div class="ch-name">Email &amp; CRM Automation</div><div class="ch-desc">Lifecycle programs, segmentation strategy, and automation workflows that nurture leads and maximize customer lifetime value across every stage.</div><div class="ch-met"><span class="ch-mv">52%</span><span class="ch-ml">Average Open Rate</span></div></div>
+      </div>
+    </div>
+    <div class="rvr">
+      <div class="eye">Results That Matter</div>
+      <h2 class="H" style="font-size:clamp(2rem,3.4vw,3rem)">We Measure What<br><em>Actually Matters</em></h2>
+      <p class="body" style="margin-top:20px;margin-bottom:44px">Every campaign tied to real business outcomes — revenue, quality leads, and growing brand equity. No vanity metrics.</p>
+      <div id="DCHART">
+        <div class="drow"><span class="dlbl">Brand Recall</span><div class="dtrk"><div class="dbar" data-w="87"></div></div><span class="dval">87%</span></div>
+        <div class="drow"><span class="dlbl">Lead Quality</span><div class="dtrk"><div class="dbar" data-w="92"></div></div><span class="dval">92%</span></div>
+        <div class="drow"><span class="dlbl">Conversion</span><div class="dtrk"><div class="dbar" data-w="74"></div></div><span class="dval">74%</span></div>
+        <div class="drow"><span class="dlbl">Audience Growth</span><div class="dtrk"><div class="dbar" data-w="96"></div></div><span class="dval">96%</span></div>
+        <div class="drow"><span class="dlbl">Satisfaction</span><div class="dtrk"><div class="dbar" data-w="98"></div></div><span class="dval">98%</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ INFLUENCER ═══ -->
+<div class="sdiv"><div class="sdiv-in"><div class="sdl"></div><div class="sdd"></div><span class="sdt">Influencer Management</span><div class="sdd"></div><div class="sdl"></div></div></div>
+<section id="INF" class="s-pos wrap xl">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:100px;align-items:start;">
+    <div class="rvl">
+      <div class="eye">Influencer Management</div>
+      <h2 class="H">Managing Voices<br>That <em>Move Culture</em></h2>
+      <p class="body" style="margin-top:20px;max-width:400px">From micro-creators to global icons — we manage every aspect of talent development, brand partnerships, and audience growth.</p>
+      <div class="ip-list">
+        <div class="ip"><div class="ip-n">1</div><div><div class="ip-t">Talent Assessment</div><div class="ip-d">We evaluate audience quality, engagement authenticity, and long-term brand potential before any representation agreement is made.</div></div></div>
+        <div class="ip"><div class="ip-n">2</div><div><div class="ip-t">Brand Identity Refinement</div><div class="ip-d">We sharpen the talent's content voice and build a personal brand that consistently attracts premium partnerships at scale.</div></div></div>
+        <div class="ip"><div class="ip-n">3</div><div><div class="ip-t">Partnership Brokering</div><div class="ip-d">Leveraging our network of 50+ brand partners, we source, pitch, negotiate, and manage deals aligned with the talent's values.</div></div></div>
+        <div class="ip"><div class="ip-n">4</div><div><div class="ip-t">Growth &amp; Legacy Planning</div><div class="ip-d">We build sustainable revenue streams beyond brand deals — product lines, events, licensing, and content businesses that outlast any single platform.</div></div></div>
+      </div>
+    </div>
+    <div class="rvr">
+      <div class="tier-grid">
+        <div class="tier"><div class="tier-name">Nano &amp; Micro</div><div class="tier-reach">1K – 100K Followers</div><ul class="tier-ul"><li>Niche audience development</li><li>Brand partnership introductions</li><li>Content strategy consulting</li><li>Monetization roadmap</li></ul></div>
+        <div class="tier"><div class="tier-name">Mid-Tier</div><div class="tier-reach">100K – 1M Followers</div><ul class="tier-ul"><li>Full agency representation</li><li>Multi-platform strategy</li><li>Brand deal negotiation</li><li>Media &amp; press support</li></ul></div>
+        <div class="tier feat"><div class="tier-name">Macro Talent</div><div class="tier-reach">1M – 10M Followers</div><ul class="tier-ul"><li>Dedicated talent manager</li><li>Enterprise brand partnerships</li><li>PR &amp; media relations</li><li>Legal &amp; contract management</li><li>Global expansion strategy</li></ul></div>
+        <div class="tier"><div class="tier-name">Icon Tier</div><div class="tier-reach">10M+ Followers</div><ul class="tier-ul"><li>White-glove management</li><li>Fortune 500 partner access</li><li>Equity &amp; ownership advisory</li><li>International licensing</li><li>Legacy &amp; IP planning</li></ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TESTIMONIALS ═══ -->
+<section id="TEST" class="s-pos about-bg wrap xl">
+  <div class="rv">
+    <div class="eye">Client Voices</div>
+    <h2 class="H">What Our<br><em>Partners Say</em></h2>
+  </div>
+  <div class="test-grid">
+    <div class="test-card w rv"><div class="test-mark">"</div><div class="test-stars">★ ★ ★ ★ ★</div><p class="test-txt">Sylective Media Group didn't just change how the world sees our brand — they changed how we see ourselves. In eighteen months, we went from an emerging company to a recognized industry authority. Their depth of strategy and quality of execution is genuinely in a class of its own.</p><div class="test-auth"><div class="test-av">JR</div><div><div class="test-nm">James Richardson</div><div class="test-ro">CEO, Meridian Music Group</div></div></div><div class="test-badge">Media Relations</div></div>
+    <div class="test-card rv t1"><div class="test-mark">"</div><div class="test-stars">★ ★ ★ ★ ★</div><p class="test-txt">Their media training program transformed our entire executive team. Every spokesperson now owns the room — on camera or off. The impact showed up directly in our next earnings call.</p><div class="test-auth"><div class="test-av">SK</div><div><div class="test-nm">Sophia Kim</div><div class="test-ro">VP Communications, Nova Sports</div></div></div><div class="test-badge">Media Training</div></div>
+    <div class="test-card rv t2"><div class="test-mark">"</div><div class="test-stars">★ ★ ★ ★ ★</div><p class="test-txt">The royalty administration team is meticulous and completely transparent. For the first time in my career, I feel truly in control of my intellectual property and every dollar it earns.</p><div class="test-auth"><div class="test-av">MA</div><div><div class="test-nm">Marcus Alade</div><div class="test-ro">Recording Artist &amp; Producer</div></div></div><div class="test-badge">Royalty Administration</div></div>
+    <div class="test-card rv t1"><div class="test-mark">"</div><div class="test-stars">★ ★ ★ ★ ★</div><p class="test-txt">Our influencer program went from inconsistent to institutional-grade under Sylective. They brokered three enterprise deals in the first quarter alone — exceeding our full-year target.</p><div class="test-auth"><div class="test-av">TL</div><div><div class="test-nm">Tara Lennox</div><div class="test-ro">Head of Partnerships, Lumina Fashion</div></div></div><div class="test-badge">Influencer Management</div></div>
+    <div class="test-card rv t2"><div class="test-mark">"</div><div class="test-stars">★ ★ ★ ★ ★</div><p class="test-txt">The rebrand gave us a visual identity that finally matches the scale of our ambition. Every board member, investor, and client has commented on the transformation it created.</p><div class="test-auth"><div class="test-av">DR</div><div><div class="test-nm">David Reyes</div><div class="test-ro">Founder, Vanguard Entertainment</div></div></div><div class="test-badge">Branding</div></div>
+  </div>
+</section>
+
+<!-- ═══ CTA ═══ -->
+<section id="CTA" class="s-pos cta-s">
+  <div class="cta-rings"><div class="cr cr1"></div><div class="cr cr2"></div><div class="cr cr3"></div></div>
+  <div class="cta-in rv">
+    <div class="eye" style="justify-content:center">Begin Your Journey</div>
+    <h2 class="cta-H">Ready to Build<br>Something <em>Legendary?</em></h2>
+    <p class="cta-sub">Join the brands, artists, and visionaries who trust Sylective Media Group to shape their story, protect their work, and amplify their legacy.</p>
+    <div class="cta-btns">
+      <a href="#" class="btn-g" id="CTAOPEN"><span>Schedule a Consultation</span></a>
+      <a href="#SVC" class="btn-o">Explore Services</a>
+    </div>
+    <div class="cta-note"><span>Confidential Consultation</span><span class="cta-dot"></span><span>No Commitment Required</span><span class="cta-dot"></span><span>Senior Partner Access</span></div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="ft-grid">
+    <div>
+      <div class="ft-logo">SYLECTIVE <span>MEDIA</span></div>
+      <div class="ft-sub">Group — Est. 2018</div>
+      <p class="ft-desc">Premium media strategy, publishing, and brand management for those who demand excellence and expect lasting results.</p>
+      <div class="ft-soc"><a href="#" class="soc">in</a><a href="#" class="soc">tw</a><a href="#" class="soc">ig</a><a href="#" class="soc">yt</a></div>
+    </div>
+    <div>
+      <div class="fc-t">Services</div>
+      <ul class="fc-links"><li><a href="#SVC">Media Relations</a></li><li><a href="#MT">Media Training</a></li><li><a href="#SVC">Content Publishing</a></li><li><a href="#ROY">Royalty Administration</a></li><li><a href="#BRAND">Branding</a></li><li><a href="#DIG">Digital Marketing</a></li><li><a href="#INF">Influencer Management</a></li></ul>
+    </div>
+    <div>
+      <div class="fc-t">Company</div>
+      <ul class="fc-links"><li><a href="#ABOUT">About Us</a></li><li><a href="#ABOUT">Our Philosophy</a></li><li><a href="#PROC">Our Process</a></li><li><a href="#TEST">Case Studies</a></li><li><a href="#CTA">Careers</a></li><li><a href="#CTA">Press Room</a></li></ul>
+    </div>
+    <div>
+      <div class="fc-t">Contact</div>
+      <ul class="fc-links"><li><a href="#CTA">New Business</a></li><li><a href="#CTA">Press Inquiries</a></li><li><a href="#CTA">Talent Inquiries</a></li><li><a href="#CTA">Speaking Requests</a></li><li><a href="#CTA">Office Locations</a></li></ul>
+    </div>
+  </div>
+  <div class="ft-awards">
+    <div class="aw"><span class="aw-ic">✦</span><span class="aw-t">PR Week Agency of the Year — 2023</span></div>
+    <div class="aw-dv"></div>
+    <div class="aw"><span class="aw-ic">✦</span><span class="aw-t">Cannes Lions — Media Grand Prix</span></div>
+    <div class="aw-dv"></div>
+    <div class="aw"><span class="aw-ic">✦</span><span class="aw-t">Billboard Power 100 — Top Media Firm</span></div>
+    <div class="aw-dv"></div>
+    <div class="aw"><span class="aw-ic">✦</span><span class="aw-t">Forbes Best PR Firms 2024</span></div>
+  </div>
+  <div class="ft-bot">
+    <p class="ft-copy">© 2025 Sylective Media Group. All rights reserved.</p>
+    <div class="ft-leg"><a href="#">Privacy Policy</a><a href="#">Terms of Service</a><a href="#">Cookie Policy</a></div>
+  </div>
+</footer>
+
+<!-- ═══ MODAL ═══ -->
+<div id="MOD">
+  <div class="mod-bg" id="MODBG"></div>
+  <div class="mod-box">
+    <div class="mod-hd"><h3 class="mod-title">Let's Build Something <em>Legendary</em></h3><button class="mod-x" id="MODX">✕</button></div>
+    <div class="mod-body">
+      <div class="fgr"><div class="fg"><label>First Name</label><input type="text" placeholder="James"></div><div class="fg"><label>Last Name</label><input type="text" placeholder="Richardson"></div></div>
+      <div class="fgr"><div class="fg"><label>Email Address</label><input type="email" placeholder="james@company.com"></div><div class="fg"><label>Company / Brand</label><input type="text" placeholder="Your Company"></div></div>
+      <div class="fg"><label>Service of Interest</label><select><option value="">Select a service...</option><option>Media Relations</option><option>Media Training</option><option>Content Publishing</option><option>Publishing &amp; Royalty Administration</option><option>Branding</option><option>Digital Marketing</option><option>Influencer Management</option><option>Full-Service Partnership</option></select></div>
+      <div class="fg"><label>Tell Us About Your Goals</label><textarea placeholder="Share your vision, current challenges, and what success looks like..."></textarea></div>
+      <div class="fg"><label>Budget Range</label><select><option value="">Select a range...</option><option>Under $25K / month</option><option>$25K – $75K / month</option><option>$75K – $200K / month</option><option>$200K+ / month</option><option>Project-based</option></select></div>
+      <button class="f-submit"><span>Request Consultation →</span></button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* cursor */
+const CD=document.getElementById('CD'),CR=document.getElementById('CR');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+document.querySelectorAll('a,button,.svc-row,.bstep,.rs,.ip,.acc-hd,.ch,.tier,.test-card,.proc-step,.val,.bc,.soc,.dd-link,.cli-n').forEach(el=>{
+  el.addEventListener('mouseenter',()=>CR.classList.add('on'));
+  el.addEventListener('mouseleave',()=>CR.classList.remove('on'));
+});
+(function loop(){CD.style.left=mx+'px';CD.style.top=my+'px';rx+=(mx-rx)*.12;ry+=(my-ry)*.12;CR.style.left=rx+'px';CR.style.top=ry+'px';requestAnimationFrame(loop);})();
+
+/* loader */
+window.addEventListener('load',()=>setTimeout(()=>document.getElementById('LDR').classList.add('out'),2600));
+
+/* hero words */
+document.querySelectorAll('.h-title .wd').forEach(w=>{
+  setTimeout(()=>{w.style.opacity='1';w.style.transform='none';w.style.transition='opacity .9s cubic-bezier(.16,1,.3,1),transform .9s cubic-bezier(.16,1,.3,1)';},parseInt(w.dataset.d));
+});
+
+/* sticky nav */
+const NAV=document.getElementById('NAV');
+window.addEventListener('scroll',()=>NAV.classList.toggle('s',scrollY>60));
+
+/* reveal */
+const obs=new IntersectionObserver(e=>e.forEach(el=>{if(el.isIntersecting)el.target.classList.add('on');}),{threshold:.1,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.rv,.rvl,.rvr').forEach(el=>obs.observe(el));
+
+/* digital chart */
+const cObs=new IntersectionObserver(e=>e.forEach(el=>{if(el.isIntersecting)el.target.querySelectorAll('.dbar').forEach(b=>b.style.width=b.dataset.w+'%');}),{threshold:.4});
+const dc=document.getElementById('DCHART');if(dc)cObs.observe(dc);
+
+/* accordion */
+function toggleAcc(hd){const it=hd.parentElement;const open=it.classList.contains('open');document.querySelectorAll('.acc-item.open').forEach(i=>i.classList.remove('open'));if(!open)it.classList.add('open');}
+
+/* modal */
+const MOD=document.getElementById('MOD');
+document.querySelectorAll('#HEROCTA,#NAVCTA,#CTAOPEN').forEach(t=>t.addEventListener('click',e=>{e.preventDefault();MOD.classList.add('open');document.body.style.overflow='hidden';}));
+['MODX','MODBG'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('click',()=>{MOD.classList.remove('open');document.body.style.overflow='';});});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){MOD.classList.remove('open');document.body.style.overflow='';}});
+
+/* smooth scroll */
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{
+    const t=document.querySelector(a.getAttribute('href'));
+    if(t){e.preventDefault();MOD.classList.remove('open');document.body.style.overflow='';setTimeout(()=>t.scrollIntoView({behavior:'smooth',block:'start'}),40);}
+  });
+});
+
+/* hero parallax */
+window.addEventListener('scroll',()=>{const h=document.getElementById('HERO');if(h&&scrollY<innerHeight)h.style.transform=`translateY(${scrollY*.2}px)`;});
+</script>
+</body>
+</html>
